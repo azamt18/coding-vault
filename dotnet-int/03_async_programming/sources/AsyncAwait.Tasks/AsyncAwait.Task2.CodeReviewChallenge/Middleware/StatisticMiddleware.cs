@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Threading;
 using System.Threading.Tasks;
 using AsyncAwait.Task2.CodeReviewChallenge.Headers;
 using CloudServices.Interfaces;
@@ -28,8 +27,8 @@ public class StatisticMiddleware
         //         .ConfigureAwait(false)
         //         .GetAwaiter()
         //         .OnCompleted(UpdateHeaders));
-        var staticRegTask = _statisticService.RegisterVisitAsync(path);
-        Console.WriteLine(staticRegTask.Status); // just for debugging purposes
+        await _statisticService.RegisterVisitAsync(path);
+        
         await UpdateHeaders();
 
         // Thread.Sleep(3000); // without this the statistic counter does not work

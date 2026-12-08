@@ -25,20 +25,21 @@ public class HomeController : Controller
         return View();
     }
 
-    // public ActionResult Privacy()
-    // {
-    //     ViewBag.Message = _privacyDataService.GetPrivacyDataAsync().Result;
-    //     return View();
-    // }
     public ActionResult Privacy()
     {
-        ViewBag.Message = _privacyDataService.GetPrivacyData(); // sync-over-async
+        //  ViewBag.Message = _privacyDataService.GetPrivacyDataAsync().Result; // here is sync-over-async
+        ViewBag.Message = _privacyDataService.GetPrivacyData(); 
         return View();
     }
 
     public async Task<IActionResult> Help()
     {
-        ViewBag.RequestInfo = await _assistant.RequestAssistanceAsync("guest").ConfigureAwait(false);
+        /* ConfigureAwait(false) does nothing here
+         * ASP.NET Core has no SynchronizationContext, so the continuation resumes on thread-pool thread.
+         * it matters when context exists like UI thread in WinForms, WPF, classic ASP.NET request context
+         */
+        // ViewBag.RequestInfo = await _assistant.RequestAssistanceAsync("guest").ConfigureAwait(false);
+        ViewBag.RequestInfo = await _assistant.RequestAssistanceAsync("guest");
         return View();
     }
 
