@@ -5,7 +5,7 @@ namespace AsyncAwait.Task1.CancellationTokens;
 
 internal static class Calculator
 {
-    public static async Task<long> CalculateAsync(int n, CancellationToken cancellationToken /*, CancellationToken token*/)
+    public static async Task<long> CalculateAsync(int n, CancellationToken cancellationToken)
     {
         long sum = 0;
 
