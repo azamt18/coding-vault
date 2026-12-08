@@ -35,16 +35,16 @@ async Task AsyncAwaitTest2026Q1TasksRunOutput()
     var taskB = RunB();
     Console.WriteLine("after RunB()");
 
-    await Task.WhenAll(RunA(), RunB());
+    await Task.WhenAll(taskA, taskB);
 
     var taskC = RunC(await taskA, await taskB);
     // var taskC = RunC(taskA.Result, taskB.Result); // is await taskA = taskA.Result? no
     // await TaskA: thread freed to threadpool,
     // taskA.Result: blocked, wasted
-    Console.WriteLine($"after RunC(): {taskC.Result}");
+    Console.WriteLine($"after RunC(): {await taskC}");
     Console.WriteLine("End");
     stopwatch.Stop();
-    Console.WriteLine($"execution time: {stopwatch.Elapsed.Seconds}");
+    Console.WriteLine($"execution time: {stopwatch.Elapsed.TotalSeconds:F1}");
 }
 
 async Task<int> RunA()

@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AsyncAwait.Task2.CodeReview
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CloudServices", "CloudServices\CloudServices.csproj", "{F64E694A-E083-49FE-991D-79CEEA046B1E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AsyncAwait.Tradeoffs", "AsyncAwait.Tradeoffs\AsyncAwait.Tradeoffs.csproj", "{EFA1E625-3BCA-4D10-A84F-2CF40CF16C2C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{F64E694A-E083-49FE-991D-79CEEA046B1E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F64E694A-E083-49FE-991D-79CEEA046B1E}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F64E694A-E083-49FE-991D-79CEEA046B1E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EFA1E625-3BCA-4D10-A84F-2CF40CF16C2C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EFA1E625-3BCA-4D10-A84F-2CF40CF16C2C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EFA1E625-3BCA-4D10-A84F-2CF40CF16C2C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EFA1E625-3BCA-4D10-A84F-2CF40CF16C2C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
