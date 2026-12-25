@@ -1,6 +1,6 @@
 using Confluent.Kafka;
 
-const string Topic = "scan.results";
+const string Topic = "kafka.hello";
 
 var config = new ConsumerConfig
 {
