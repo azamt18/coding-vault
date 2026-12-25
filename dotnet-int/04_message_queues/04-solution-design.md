@@ -136,14 +136,17 @@ sequenceDiagram
 1. **Broker:** Kafka, one topic `scan.results`, run locally from the official image (Rancher Desktop).
 2. **Producer / consumer:** Data capture services produce; the Processing service consumes in one consumer group.
 3. **Message:** one chunk per message, keyed by `TransferId` (so all chunks of a file land in the same partition, in order).
-4. **Chunk size:** 512 KiB of raw bytes per message. Two limits apply: the broker's `message.max.bytes` (1,048,588 bytes) and librdkafka's client default `message.max.bytes` (1,000,000 bytes). A 1 MiB chunk fails on both. Raw bytes avoid base64's ~33% growth, and the envelope adds a few hundred bytes.
+4. **Chunk size:** 512 KiB per chunk. The message is JSON, so `Data` is base64 (about 700 KB for a full chunk). That fits under both limits: the broker's `message.max.bytes` (1,048,588 bytes) and librdkafka's client default (1,000,000 bytes). A 1 MiB chunk would be about 1.4 MB in base64 and fail on both.
 5. **Integrity:** every chunk carries the SHA-256 of the whole file. The file is verified before it is published under its final name.
 6. **Reassembly:** each chunk is written at `ChunkIndex * ChunkSize` in a temp file, so chunks may arrive in any order.
 7. **Delivery:** offsets are committed only after the write succeeds. A crash means reprocessing, so duplicate chunks are ignored.
 8. **Completion:** checked after every chunk, inside the consume loop. When `Received.Count == ChunkCount`, verify the SHA-256 and move the file to the output folder. The loop does not wait for a further message to trigger this.
-9. **Restart state (proposed, needs your approval):** keep a manifest next to each temp file that lists the received chunk indexes. Update it after each chunk write and before the offset commit. On startup, load every manifest, and verify and move any transfer that is already complete, since no new chunk will arrive to trigger it. The move is idempotent: if the output file already exists, skip it.
+9. **Restart state (approved):** keep a manifest next to each temp file that lists the received chunk indexes. Update it after each chunk write and before the offset commit. On startup, load every manifest, and verify and move any transfer that is already complete, since no new chunk will arrive to trigger it. The move is idempotent: if the output file already exists, skip it.
+10. **Failure (approved):** a hash mismatch moves the temp file and its manifest to `failed/`, logs the error, and publishes a dead-letter message to topic `scan.results.dlq`, keyed by TransferId. Nothing is written to the output folder.
 
 ### Message schema (`FileChunkMessage`)
+
+One JSON object per Kafka message, serialized with System.Text.Json. The key is `TransferId`.
 
 | Field | Type | Purpose |
 |---|---|---|
@@ -153,8 +156,8 @@ sequenceDiagram
 | `ChunkSize` | int | Bytes per chunk (512 KiB). Needed for the offset `ChunkIndex * ChunkSize`. |
 | `ChunkIndex` | int | 0-based position of this chunk. |
 | `ChunkCount` | int | Total chunks. Completion is `Received.Count == ChunkCount`. |
-| `Sha256` | byte[32] | SHA-256 of the whole file. |
-| `Data` | byte[] | Raw chunk bytes, at most `ChunkSize`. |
+| `Sha256` | string (hex) | SHA-256 of the whole file. |
+| `Data` | byte[] | Chunk bytes, at most `ChunkSize`. Base64 in the JSON. |
 
 ### Component diagram
 
@@ -214,7 +217,8 @@ sequenceDiagram
             alt hash matches
                 P->>FS: move temp file to output folder, delete manifest
             else hash mismatch
-                P->>FS: keep temp file, log error
+                P->>FS: move temp file and manifest to failed/, log error
+                P->>K: publish dead letter to scan.results.dlq
             end
         end
     end
@@ -225,6 +229,5 @@ sequenceDiagram
 
 ### Open items (to decide when writing code)
 
-- Restart manifest (decision 9): proposed, waiting for your approval.
-- What to do with a hash mismatch (retry, delete, or keep for inspection).
+- Retrying a dead-lettered transfer: not in this milestone.
 - Whether the processing service runs with more than one consumer later (not needed for the required task).
