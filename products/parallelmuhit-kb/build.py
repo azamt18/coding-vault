@@ -8,7 +8,7 @@ what it does:
 PyInstaller builds for the system it runs on, so run this on windows to get the .exe.
 
 usage (from this folder, after `cd ui && npm install`):
-  python3 -m pip install pyinstaller pyyaml pydantic beautifulsoup4 markdownify
+  python3 -m pip install pyinstaller pyyaml pydantic beautifulsoup4 markdownify httpx
   python3 build.py
 """
 
