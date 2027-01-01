@@ -1,29 +1,33 @@
-# parallelmuhit graph explorer
+# parallelmuhit kb: the web ui
 
-a local static page over `../extract/graph_grouped.json`. vite + typescript, graphology + sigma 3, forceatlas2 in a web worker. no backend.
+the page that reads the graph. vite, typescript, plain dom and canvas. the look follows parallelmuhit.uz: a dark sidebar, a list of views, one blue accent, and a light theme behind the toggle.
 
 ```sh
 npm install
-npm run dev      # copies the graph json into public/ (sync_data.sh), then serves it
-npm test         # vitest: search, filters, neighbourhood, data loader smoke test
-npm run build    # typecheck + static build into dist/
+npm run dev      # copies the graph json into public/ (sync_data.sh), then serves it on :5173
+npm test         # vitest: filters, focus, search, answers, urls, data loading
+npm run build    # typecheck and a static build into dist/
 ```
 
-the data path is one constant, `DATA_URL` in `src/data.ts` (default `/graph_grouped.json`).
+`npm run dev` proxies `/api` to `127.0.0.1:8787`, the question box's server (`python3 serve.py`, from the project root). without that server the ask view says so and the other views still work.
 
-## what it does
+## views
 
-- colour by node type and link kind, node size by `mention_count` (essays, themes, author by degree; capped).
-- click a node: label, type, aliases, theme, per-essay descriptions, links grouped by kind with essay, paragraph and quote. click the other end to jump.
-- filters: node types, link kinds, one essay. they combine (intersection). defaults hide essay nodes and `wrote` / `mentioned_in` links; switch them on in the lists.
-- search over label and aliases, ignoring case and apostrophe forms (‘ ʻ ' ’ ` ʼ).
-- selecting a node dims everything but it and its visible neighbours. "clear focus" or a click on empty space clears it.
-- weak links are shown as they are: only a filter hides a link.
+- **graph**: every visible node on a canvas. drag to move, scroll or pinch to zoom, click a node to select it. the selected node and its neighbours stay bright, the rest dim. labels skip spots that would overlap. the layout is computed once when the page opens (about a second), so it does not keep moving.
+- **browse**: one row per node, with type, theme, mentions, link count and essay count. click a header to sort, and filter by theme or by "has source links". a row opens the same detail panel as the graph.
+- **ask the essays**: the question box. answers come from the essays, and every quote and link is copied from the data, not written by the model.
 
-## manual check list
+## filters and search
 
-- [ ] `npm run dev` shows the graph with the default filters, no console errors.
-- [ ] search "munger" gives one person node (Charli Manger); picking it centres it and the panel lists links with quotes.
-- [ ] picking an essay shrinks the graph to that essay's links; unticking a type and a kind each shrink it further; the count line shows the intersection.
-- [ ] with every type and kind ticked and no essay, the count is 1961 nodes, 5035 links.
-- [ ] "clear focus" undims the graph and empties the panel.
+the sidebar filters (node types, link kinds, one essay) apply to the graph and the browse table together. the search box finds names and aliases. in the graph it jumps to the best match, and in the browse table it filters the rows.
+
+## files
+
+- `src/data.ts`: loads and checks the graph json.
+- `src/filters.ts`, `src/focus.ts`, `src/search.ts`: what is shown, and the neighbourhood of a node. pure, with tests.
+- `src/answer.ts`, `src/urls.ts`: the question box's view model and safe links. pure, with tests.
+- `src/graph.ts`: the canvas view and the one-off layout.
+- `src/browse.ts`: the structured table.
+- `src/detail.ts`: the detail panel.
+- `src/ask.ts`: the question box.
+- `src/main.ts`: wires it together. `src/style.css`: the theme.

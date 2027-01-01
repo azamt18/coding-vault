@@ -7,7 +7,7 @@ a knowledge graph of the people, works, ideas and organizations in aziz rahimov'
 - `extract.py`, `merge_names.py`, `group_ideas.py`, `add_urls.py`: the pipeline that builds the graph from the essays.
 - `corpus_summary.py`, `export_markdown.py`, `download_essays.py`: essay download, markdown export and corpus stats.
 - `retrieve.py`, `ask.py`, `serve.py`: question answering. `serve.py` is the local api for the question box.
-- `ui/`: the graph explorer (vite, typescript, sigma 3). see `ui/README.md`.
+- `ui/`: the web ui (vite, typescript, canvas): graph, structured browse and the question box. see `ui/README.md`.
 - `launcher.py`, `build.py`, `build_windows.bat`: the one-click program (see below).
 - `STATUS.md`, `TASK_*.md`: the project's plan and history.
 
